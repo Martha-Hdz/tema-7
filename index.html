@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomógrafo Computarizado — Mediciones Eléctricas · Ingeniería Biomédica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Exo+2:wght@200;300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:       #030b17;
+    --bg-mid:        #061428;
+    --bg-card:       #081c38;
+    --bg-card2:      #0a2040;
+    --neon-cyan:     #00d4ff;
+    --neon-blue:     #0084ff;
+    --neon-teal:     #00ffcc;
+    --neon-soft:     rgba(0,212,255,0.12);
+    --neon-border:   rgba(0,212,255,0.25);
+    --text-primary:  #e8f4ff;
+    --text-secondary:#8ab4d4;
+    --text-muted:    #4a7a9b;
+    --accent-gold:   #c8a96e;
+    --accent-red:    #ff4d6a;
+    --accent-green:  #00e5a0;
+    --font-display:  'Cormorant Garamond', serif;
+    --font-body:     'Exo 2', sans-serif;
+    --font-mono:     'Share Tech Mono', monospace;
+    --radius:        8px;
+    --glow-sm:       0 0 12px rgba(0,212,255,0.3);
+    --glow-md:       0 0 24px rgba(0,212,255,0.2);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ═══════════════ GRID BACKGROUND ═══════════════ */
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0;
+    background:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events:none;
+  }
+
+  /* ═══════════════ NAVBAR ═══════════════ */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background: rgba(3,11,23,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--neon-border);
+    padding: 0 2rem;
+    height: 58px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--neon-cyan);
+    letter-spacing: 0.05em;
+    white-space:nowrap;
+  }
+  .nav-logo span { color: var(--text-secondary); font-size:0.75rem; display:block; letter-spacing:0.12em; font-family:var(--font-body); font-weight:200; }
+
+  .nav-links {
+    display:flex; gap:0; list-style:none;
+    overflow-x:auto; scrollbar-width:none;
+    flex:1; justify-content:center;
+  }
+  .nav-links::-webkit-scrollbar { display:none; }
+  .nav-links li a {
+    display:block; padding:0 0.85rem;
+    font-size:0.68rem; font-weight:400;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color: var(--text-muted);
+    text-decoration:none;
+    line-height:58px;
+    transition: color 0.25s;
+    white-space:nowrap;
+  }
+  .nav-links li a:hover { color: var(--neon-cyan); }
+  .nav-links li a.active { color: var(--neon-cyan); border-bottom: 2px solid var(--neon-cyan); }
+
+  .nav-tag {
+    font-family: var(--font-mono);
+    font-size:0.62rem;
+    color: var(--neon-teal);
+    border:1px solid rgba(0,255,204,0.3);
+    padding:3px 10px;
+    border-radius:3px;
+    white-space:nowrap;
+  }
+
+  /* ═══════════════ HERO ═══════════════ */
+  #hero {
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center;
+    padding: 100px 2rem 4rem;
+    overflow:hidden;
+  }
+
+  .hero-bg-glow {
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 60%, rgba(0,132,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 30% 40%, rgba(0,212,255,0.07) 0%, transparent 60%);
+  }
+
+  .hero-scanner {
+    position:relative; z-index:1;
+    width:min(520px,85vw);
+    margin-bottom:2.5rem;
+    filter: drop-shadow(0 0 40px rgba(0,212,255,0.35));
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .hero-eyebrow {
+    position:relative; z-index:1;
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    color: var(--neon-teal);
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    margin-bottom:1rem;
+  }
+
+  .hero-title {
+    position:relative; z-index:1;
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 6vw, 5.2rem);
+    font-weight:300;
+    line-height:1.1;
+    color: var(--text-primary);
+    margin-bottom:0.4rem;
+  }
+  .hero-title em { font-style:italic; color:var(--neon-cyan); }
+
+  .hero-subtitle {
+    position:relative; z-index:1;
+    font-family:var(--font-body);
+    font-size:0.9rem;
+    font-weight:200;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+    margin-bottom:2.5rem;
+  }
+
+  .hero-meta {
+    position:relative; z-index:1;
+    display:flex; gap:2rem; flex-wrap:wrap; justify-content:center;
+    font-family:var(--font-mono);
+    font-size:0.7rem;
+    color:var(--text-muted);
+  }
+  .hero-meta span { color:var(--neon-cyan); }
+
+  .scroll-hint {
+    position:absolute; bottom:2rem; left:50%; transform:translateX(-50%);
+    z-index:1;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted);
+    animation: fadeUpDown 2s ease-in-out infinite;
+  }
+  .scroll-hint::before {
+    content:'';
+    width:1px; height:40px;
+    background: linear-gradient(to bottom, transparent, var(--neon-cyan));
+  }
+  @keyframes fadeUpDown {
+    0%,100%{opacity:0.4} 50%{opacity:1}
+  }
+
+  /* ═══════════════ SECTIONS ═══════════════ */
+  section {
+    position:relative; z-index:1;
+    padding: 6rem 2rem;
+    max-width:1200px;
+    margin:0 auto;
+    opacity:0;
+    transform:translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  section.visible {
+    opacity:1; transform:translateY(0);
+  }
+
+  .section-label {
+    font-family:var(--font-mono);
+    font-size:0.65rem;
+    color:var(--neon-teal);
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    margin-bottom:0.6rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight:400;
+    line-height:1.15;
+    margin-bottom:0.5rem;
+    color: var(--text-primary);
+  }
+
+  .section-rule {
+    width:60px; height:1px;
+    background: linear-gradient(to right, var(--neon-cyan), transparent);
+    margin-bottom:2.5rem;
+  }
+
+  .section-text {
+    font-size:0.95rem;
+    color:var(--text-secondary);
+    max-width:720px;
+    line-height:1.8;
+  }
+
+  /* ═══════════════ DIVIDER ═══════════════ */
+  .divider {
+    position:relative; z-index:1;
+    width:100%; max-width:1200px;
+    margin:0 auto;
+    height:1px;
+    background: linear-gradient(to right, transparent, var(--neon-border), transparent);
+  }
+
+  /* ═══════════════ CARDS ═══════════════ */
+  .card-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap:1.5rem;
+    margin-top:2.5rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border:1px solid var(--neon-border);
+    border-radius:var(--radius);
+    padding:1.8rem;
+    position:relative;
+    overflow:hidden;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(to right, var(--neon-cyan), var(--neon-teal));
+    opacity:0;
+    transition: opacity 0.3s;
+  }
+  .card:hover { border-color:rgba(0,212,255,0.5); box-shadow:var(--glow-md); transform:translateY(-3px); }
+  .card:hover::before { opacity:1; }
+
+  .card-icon {
+    font-size:1.6rem;
+    margin-bottom:1rem;
+    display:block;
+  }
+
+  .card-title {
+    font-family:var(--font-body);
+    font-size:0.8rem;
+    font-weight:500;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--neon-cyan);
+    margin-bottom:0.6rem;
+  }
+
+  .card-text {
+    font-size:0.88rem;
+    color:var(--text-secondary);
+    line-height:1.7;
+  }
+
+  /* ═══════════════ SPEC TABLE ═══════════════ */
+  .spec-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:2rem;
+    font-size:0.875rem;
+  }
+  .spec-table th {
+    background:rgba(0,212,255,0.08);
+    color:var(--neon-cyan);
+    font-family:var(--font-body);
+    font-weight:500;
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    padding:0.9rem 1.2rem;
+    text-align:left;
+    border-bottom:1px solid var(--neon-border);
+  }
+  .spec-table td {
+    padding:0.85rem 1.2rem;
+    border-bottom:1px solid rgba(0,212,255,0.08);
+    color:var(--text-secondary);
+    vertical-align:top;
+  }
+  .spec-table tr:hover td { background:rgba(0,212,255,0.04); }
+  .spec-table td:first-child { color:var(--text-primary); font-weight:400; }
+  .spec-table .val { font-family:var(--font-mono); color:var(--neon-teal); }
+
+  /* ═══════════════ TAGS / BADGES ═══════════════ */
+  .tag {
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:3px;
+    font-size:0.68rem;
+    font-family:var(--font-mono);
+    letter-spacing:0.08em;
+    margin:3px;
+  }
+  .tag-cyan  { background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.3); color:var(--neon-cyan); }
+  .tag-teal  { background:rgba(0,229,160,0.1); border:1px solid rgba(0,229,160,0.3); color:var(--accent-green); }
+  .tag-red   { background:rgba(255,77,106,0.1); border:1px solid rgba(255,77,106,0.3); color:var(--accent-red); }
+  .tag-gold  { background:rgba(200,169,110,0.1); border:1px solid rgba(200,169,110,0.3); color:var(--accent-gold); }
+
+  /* ═══════════════ TWO-COL LAYOUT ═══════════════ */
+  .two-col {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2.5rem;
+    margin-top:2.5rem;
+  }
+  @media(max-width:768px){ .two-col{ grid-template-columns:1fr; } }
+
+  /* ═══════════════ LIST STYLED ═══════════════ */
+  .styled-list {
+    list-style:none;
+    padding:0;
+    margin-top:1rem;
+  }
+  .styled-list li {
+    padding:0.55rem 0 0.55rem 1.4rem;
+    position:relative;
+    font-size:0.9rem;
+    color:var(--text-secondary);
+    border-bottom:1px solid rgba(0,212,255,0.05);
+    line-height:1.6;
+  }
+  .styled-list li::before {
+    content:'▸';
+    position:absolute; left:0;
+    color:var(--neon-cyan);
+    font-size:0.75rem;
+    top:0.65rem;
+  }
+
+  /* ═══════════════ PROS/CONS GRID ═══════════════ */
+  .pros-cons {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.5rem;
+    margin-top:2rem;
+  }
+  @media(max-width:640px){ .pros-cons{ grid-template-columns:1fr; } }
+
+  .pros-box, .cons-box {
+    background:var(--bg-card);
+    border-radius:var(--radius);
+    padding:1.6rem;
+    border:1px solid;
+  }
+  .pros-box { border-color:rgba(0,229,160,0.25); }
+  .cons-box { border-color:rgba(255,77,106,0.25); }
+
+  .pros-box h4 { color:var(--accent-green); font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1rem; font-weight:500; }
+  .cons-box h4 { color:var(--accent-red); font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:1rem; font-weight:500; }
+
+  /* ═══════════════ MEASUREMENT BOX ═══════════════ */
+  .measure-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap:1.2rem;
+    margin-top:2rem;
+  }
+
+  .measure-card {
+    background:var(--bg-card);
+    border:1px solid var(--neon-border);
+    border-radius:var(--radius);
+    padding:1.4rem;
+    text-align:center;
+  }
+
+  .measure-val {
+    font-family:var(--font-mono);
+    font-size:1.5rem;
+    color:var(--neon-cyan);
+    display:block;
+    margin-bottom:0.3rem;
+  }
+
+  .measure-label {
+    font-size:0.72rem;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+  }
+
+  /* ═══════════════ NORM CARDS ═══════════════ */
+  .norm-card {
+    background: var(--bg-card2);
+    border:1px solid var(--neon-border);
+    border-left:3px solid var(--neon-cyan);
+    border-radius:var(--radius);
+    padding:1.6rem;
+    margin-bottom:1.2rem;
+    transition: border-left-color 0.3s, box-shadow 0.3s;
+  }
+  .norm-card:hover { border-left-color:var(--neon-teal); box-shadow:var(--glow-sm); }
+  .norm-card h3 {
+    font-family:var(--font-mono);
+    font-size:0.85rem;
+    color:var(--neon-cyan);
+    margin-bottom:0.4rem;
+  }
+  .norm-card p { font-size:0.88rem; color:var(--text-secondary); }
+
+  /* ═══════════════ LIFECYCLE ═══════════════ */
+  .lifecycle {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    margin-top:2.5rem;
+    position:relative;
+  }
+  .lifecycle-step {
+    flex:1 1 120px;
+    padding:1.5rem 1rem;
+    text-align:center;
+    background:var(--bg-card);
+    border:1px solid var(--neon-border);
+    position:relative;
+    transition:background 0.3s;
+  }
+  .lifecycle-step:not(:last-child)::after {
+    content:'›';
+    position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    color:var(--neon-cyan);
+    font-size:1.2rem;
+    z-index:2;
+  }
+  .lifecycle-step:hover { background:rgba(0,212,255,0.06); }
+  .lifecycle-step .step-num {
+    font-family:var(--font-mono);
+    font-size:0.65rem;
+    color:var(--neon-teal);
+    letter-spacing:0.15em;
+  }
+  .lifecycle-step .step-name {
+    display:block;
+    font-size:0.78rem;
+    font-weight:500;
+    color:var(--text-primary);
+    margin:0.3rem 0;
+  }
+  .lifecycle-step .step-desc {
+    font-size:0.72rem;
+    color:var(--text-muted);
+    line-height:1.5;
+  }
+
+  /* ═══════════════ CHECKLIST ═══════════════ */
+  .checklist {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+    gap:0.7rem;
+    margin-top:2rem;
+  }
+  .check-item {
+    display:flex; align-items:flex-start; gap:0.8rem;
+    background:var(--bg-card);
+    border:1px solid rgba(0,212,255,0.1);
+    border-radius:6px;
+    padding:0.9rem 1rem;
+    font-size:0.85rem;
+    color:var(--text-secondary);
+    transition:border-color 0.2s;
+  }
+  .check-item:hover { border-color:var(--neon-border); }
+  .check-icon {
+    width:18px; height:18px; min-width:18px;
+    border:1px solid var(--neon-teal);
+    border-radius:3px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--neon-teal);
+    font-size:0.65rem;
+    margin-top:1px;
+  }
+
+  /* ═══════════════ BITÁCORA TABLE ═══════════════ */
+  .bitacora-table {
+    width:100%; border-collapse:collapse;
+    font-size:0.82rem;
+    margin-top:2rem;
+  }
+  .bitacora-table th {
+    background:rgba(0,212,255,0.1);
+    color:var(--neon-cyan);
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:0.75rem 0.9rem;
+    text-align:left;
+    border:1px solid var(--neon-border);
+  }
+  .bitacora-table td {
+    padding:0.7rem 0.9rem;
+    border:1px solid rgba(0,212,255,0.08);
+    color:var(--text-secondary);
+  }
+  .bitacora-table tr:nth-child(even) td { background:rgba(0,212,255,0.02); }
+  .bitacora-table tr:hover td { background:rgba(0,212,255,0.05); }
+  .status-ok  { color:var(--accent-green); font-family:var(--font-mono); }
+  .status-pen { color:var(--accent-gold);  font-family:var(--font-mono); }
+
+  /* ═══════════════ REFERENCES ═══════════════ */
+  .ref-list {
+    list-style:none;
+    counter-reset:ref;
+    margin-top:1.5rem;
+  }
+  .ref-list li {
+    counter-increment:ref;
+    padding:0.75rem 0 0.75rem 2.5rem;
+    border-bottom:1px solid rgba(0,212,255,0.06);
+    font-size:0.85rem;
+    color:var(--text-secondary);
+    position:relative;
+  }
+  .ref-list li::before {
+    content:counter(ref);
+    position:absolute; left:0;
+    font-family:var(--font-mono);
+    font-size:0.7rem;
+    color:var(--neon-cyan);
+    background:rgba(0,212,255,0.08);
+    width:22px; height:22px;
+    border-radius:3px;
+    display:flex; align-items:center; justify-content:center;
+    top:0.85rem;
+  }
+
+  /* ═══════════════ CONCLUSION ═══════════════ */
+  .conclusion-block {
+    background: linear-gradient(135deg, rgba(0,132,255,0.08), rgba(0,212,255,0.04));
+    border:1px solid var(--neon-border);
+    border-radius:var(--radius);
+    padding:2.5rem;
+    margin-top:2rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .conclusion-block::before {
+    content:'"';
+    position:absolute; top:-0.5rem; left:1.5rem;
+    font-family:var(--font-display);
+    font-size:8rem;
+    color:rgba(0,212,255,0.06);
+    line-height:1;
+    pointer-events:none;
+  }
+
+  /* ═══════════════ FOOTER ═══════════════ */
+  footer {
+    position:relative; z-index:1;
+    border-top:1px solid var(--neon-border);
+    padding:2rem;
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--text-muted);
+    letter-spacing:0.1em;
+  }
+
+  /* ═══════════════ HIGHLIGHT ═══════════════ */
+  .hl { color:var(--neon-cyan); }
+  .hl-gold { color:var(--accent-gold); }
+  .hl-green { color:var(--accent-green); }
+
+  /* ═══════════════ MOBILE NAV ═══════════════ */
+  @media(max-width:900px){
+    .nav-links { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">
+    CT Scanner
+    <span>Ingeniería Biomédica · Mediciones Eléctricas</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#que-es">¿Qué es?</a></li>
+    <li><a href="#principio">Principio</a></li>
+    <li><a href="#componentes">Componentes</a></li>
+    <li><a href="#aplicaciones">Aplicaciones</a></li>
+    <li><a href="#ventajas">Ventajas</a></li>
+    <li><a href="#instalacion">Instalación</a></li>
+    <li><a href="#seguridad">Seguridad</a></li>
+    <li><a href="#corrientes">Corrientes</a></li>
+    <li><a href="#tierra">Tierra</a></li>
+    <li><a href="#aislamiento">Aislamiento</a></li>
+    <li><a href="#normas">Normas</a></li>
+    <li><a href="#calibracion">Calibración</a></li>
+    <li><a href="#preventivo">Preventivo</a></li>
+    <li><a href="#correctivo">Correctivo</a></li>
+    <li><a href="#bitacora">Bitácora</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+    <li><a href="#ciclovida">Ciclo</a></li>
+    <li><a href="#conclusion">Conclusión</a></li>
+    <li><a href="#referencias">Refs</a></li>
+  </ul>
+  <div class="nav-tag">IEC 60601-1</div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section id="hero" style="max-width:100%;padding-top:100px;opacity:1;transform:none;">
+  <div class="hero-bg-glow"></div>
+
+  <!-- SVG CT Scanner illustration -->
+  <svg class="hero-scanner" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bg-grd" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#0a2a50" stop-opacity="0.8"/>
+        <stop offset="100%" stop-color="#030b17" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="body-grd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d3060"/>
+        <stop offset="100%" stop-color="#071828"/>
+      </linearGradient>
+      <linearGradient id="ring-grd" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#00d4ff"/>
+        <stop offset="50%" stop-color="#0040a0"/>
+        <stop offset="100%" stop-color="#00ffcc"/>
+      </linearGradient>
+      <filter id="glow-f">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glow-strong">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Glow background -->
+    <ellipse cx="260" cy="160" rx="220" ry="130" fill="url(#bg-grd)"/>
+    <!-- Table -->
+    <rect x="80" y="240" width="360" height="20" rx="4" fill="#0d2a4a" stroke="#1a4a7a" stroke-width="1"/>
+    <rect x="160" y="255" width="200" height="35" rx="3" fill="#0a2040" stroke="#1a3a6a" stroke-width="1"/>
+    <!-- Scanner body left -->
+    <rect x="60" y="80" width="90" height="160" rx="10" fill="url(#body-grd)" stroke="#1a4a7a" stroke-width="1.5"/>
+    <!-- Scanner body right -->
+    <rect x="370" y="80" width="90" height="160" rx="10" fill="url(#body-grd)" stroke="#1a4a7a" stroke-width="1.5"/>
+    <!-- Ring outer -->
+    <ellipse cx="260" cy="160" rx="115" ry="115" fill="none" stroke="url(#ring-grd)" stroke-width="3" filter="url(#glow-f)"/>
+    <!-- Ring inner -->
+    <ellipse cx="260" cy="160" rx="88" ry="88" fill="none" stroke="#0a2a5a" stroke-width="20"/>
+    <ellipse cx="260" cy="160" rx="88" ry="88" fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="18"/>
+    <!-- Ring middle ring decorative -->
+    <ellipse cx="260" cy="160" rx="100" ry="100" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1" stroke-dasharray="4 6"/>
+    <!-- Detector elements -->
+    <g filter="url(#glow-f)">
+      <line x1="260" y1="48" x2="260" y2="62" stroke="#00d4ff" stroke-width="2.5"/>
+      <line x1="260" y1="258" x2="260" y2="272" stroke="#00d4ff" stroke-width="2.5"/>
+      <line x1="148" y1="160" x2="162" y2="160" stroke="#00d4ff" stroke-width="2.5"/>
+      <line x1="358" y1="160" x2="372" y2="160" stroke="#00d4ff" stroke-width="2.5"/>
+      <line x1="178" y1="90" x2="187" y2="101" stroke="#00d4ff" stroke-width="2"/>
+      <line x1="340" y1="90" x2="331" y2="101" stroke="#00d4ff" stroke-width="2"/>
+      <line x1="178" y1="230" x2="187" y2="219" stroke="#00d4ff" stroke-width="2"/>
+      <line x1="340" y1="230" x2="331" y2="219" stroke="#00d4ff" stroke-width="2"/>
+    </g>
+    <!-- X-ray source indicator -->
+    <circle cx="260" cy="55" r="8" fill="#0a1a30" stroke="#00d4ff" stroke-width="1.5" filter="url(#glow-f)"/>
+    <circle cx="260" cy="55" r="4" fill="#00d4ff" opacity="0.8"/>
+    <!-- X-ray beam -->
+    <path d="M260,63 L220,155 L300,155 Z" fill="rgba(0,212,255,0.04)" stroke="rgba(0,212,255,0.2)" stroke-width="0.5"/>
+    <!-- Panel indicators -->
+    <g>
+      <rect x="70" y="110" width="70" height="4" rx="2" fill="rgba(0,212,255,0.2)"/>
+      <rect x="70" y="120" width="50" height="4" rx="2" fill="rgba(0,255,204,0.15)"/>
+      <rect x="70" y="130" width="60" height="4" rx="2" fill="rgba(0,212,255,0.2)"/>
+      <circle cx="85" cy="155" r="5" fill="#00d4ff" opacity="0.6" filter="url(#glow-f)"/>
+      <circle cx="100" cy="155" r="5" fill="#00e5a0" opacity="0.4"/>
+      <circle cx="115" cy="155" r="5" fill="rgba(0,212,255,0.2)"/>
+    </g>
+    <g>
+      <rect x="380" y="110" width="70" height="4" rx="2" fill="rgba(0,212,255,0.2)"/>
+      <rect x="395" y="120" width="50" height="4" rx="2" fill="rgba(0,255,204,0.15)"/>
+      <rect x="385" y="130" width="60" height="4" rx="2" fill="rgba(0,212,255,0.2)"/>
+      <circle cx="415" cy="155" r="5" fill="#00d4ff" opacity="0.6" filter="url(#glow-f)"/>
+      <circle cx="400" cy="155" r="5" fill="#00e5a0" opacity="0.4"/>
+      <circle cx="430" cy="155" r="5" fill="rgba(0,212,255,0.2)"/>
+    </g>
+    <!-- Patient on table (simplified) -->
+    <ellipse cx="260" cy="248" rx="30" ry="8" fill="#0d2540" stroke="#1a3a60" stroke-width="1"/>
+    <!-- Labels -->
+    <text x="260" y="300" text-anchor="middle" font-family="'Share Tech Mono', monospace" font-size="11" fill="rgba(0,212,255,0.5)">COMPUTED TOMOGRAPHY — 64-SLICE</text>
+  </svg>
+
+  <div class="hero-eyebrow">Ingeniería Biomédica · Mediciones Eléctricas</div>
+  <h1 class="hero-title">Tomógrafo<br><em>Computarizado</em></h1>
+  <p class="hero-subtitle">CT Scanner · Análisis técnico, normativo y eléctrico</p>
+  <div class="hero-meta">
+    <div>Categoría: <span>Clase IIb / Clase II</span></div>
+    <div>Norma base: <span>IEC 60601-1</span></div>
+    <div>Gestionado por: <span>COFEPRIS / NOM</span></div>
+    <div>Tipo: <span>Diagnóstico por imagen</span></div>
+  </div>
+  <div class="scroll-hint">Desplazar</div>
+</section>
+
+<!-- ═══════════════════ 1. INTRODUCCIÓN ═══════════════════ -->
+<div class="divider"></div>
+<section id="intro">
+  <div class="section-label">01 · Introducción</div>
+  <h2 class="section-title">Contexto clínico<br>y tecnológico</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">
+    El tomógrafo computarizado (TC) representa uno de los avances más significativos en diagnóstico médico por imagen. Desde su introducción por Hounsfield y Cormack en 1972, el equipo ha evolucionado de sistemas de detector único a escáneres multidetector de alta resolución temporal. Su operación involucra radiación ionizante, alta tensión eléctrica y sistemas electrónicos de precisión, lo que exige un riguroso marco de mediciones eléctricas, seguridad y tecnovigilancia para garantizar la protección del paciente y el operador.
+  </p>
+  <div class="card-grid" style="margin-top:2.5rem;">
+    <div class="card">
+      <span class="card-icon">🏥</span>
+      <div class="card-title">Relevancia clínica</div>
+      <p class="card-text">Herramienta estándar en urgencias, oncología, neurología y cardiología. Permite visualización anatómica 3D con alta resolución espacial.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Complejidad eléctrica</div>
+      <p class="card-text">Opera con tensiones de hasta 140 kV y corrientes de tubo de hasta 500 mA. Requiere alimentación trifásica estabilizada y conexión a tierra de protección.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">📋</span>
+      <div class="card-title">Marco normativo</div>
+      <p class="card-text">Sujeto a IEC 60601-1, IEC 62353, ISO 13485, COFEPRIS y normas NOM/NMX para su homologación y operación en México.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔬</span>
+      <div class="card-title">Alcance del análisis</div>
+      <p class="card-text">Se abordan mediciones eléctricas críticas: corrientes de fuga, aislamiento, tierra física, rigidez dieléctrica y verificación según normativa vigente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. QUÉ ES ═══════════════════ -->
+<div class="divider"></div>
+<section id="que-es">
+  <div class="section-label">02 · Definición</div>
+  <h2 class="section-title">¿Qué es un<br>tomógrafo CT?</h2>
+  <div class="section-rule"></div>
+  <div class="two-col">
+    <div>
+      <p class="section-text">
+        Equipo de diagnóstico médico que genera imágenes seccionales del cuerpo humano mediante la rotación coordinada de un tubo de rayos X y un arreglo de detectores, procesadas por algoritmos de reconstrucción tomográfica (retroproyección filtrada o iterativa).
+      </p>
+      <br>
+      <p class="section-text">
+        Clasifica como <strong class="hl">dispositivo médico activo</strong> que emite radiación ionizante, bajo la categoría de riesgo <strong class="hl">Clase IIb</strong> (Europa) o <strong class="hl">Clase II/III</strong> (FDA), requiriendo evaluación de conformidad técnica y vigilancia post-mercado.
+      </p>
+    </div>
+    <div>
+      <table class="spec-table">
+        <tr><th colspan="2">Parámetros técnicos principales</th></tr>
+        <tr><td>Tensión de tubo (kVp)</td><td class="val">80 – 140 kVp</td></tr>
+        <tr><td>Corriente de tubo (mA)</td><td class="val">10 – 500 mA</td></tr>
+        <tr><td>Tiempo de rotación</td><td class="val">0.27 – 0.5 seg/rev</td></tr>
+        <tr><td>Resolución espacial</td><td class="val">&lt; 0.35 mm</td></tr>
+        <tr><td>Slices por rotación</td><td class="val">64 – 320 cortes</td></tr>
+        <tr><td>Alimentación eléctrica</td><td class="val">380 V / 3Φ / 50-60 Hz</td></tr>
+        <tr><td>Potencia instalada</td><td class="val">80 – 120 kW</td></tr>
+        <tr><td>Clase eléctrica (IEC)</td><td class="val">Clase I / Tipo B</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. PRINCIPIO ═══════════════════ -->
+<div class="divider"></div>
+<section id="principio">
+  <div class="section-label">03 · Principio de funcionamiento</div>
+  <h2 class="section-title">Cómo funciona:<br>física y electrónica</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">El tubo de rayos X y los detectores rotan simultáneamente alrededor del paciente. Los fotones X atraviesan los tejidos; los detectores miden la atenuación en múltiples ángulos. Un sistema computarizado reconstruye la imagen en escala de Unidades Hounsfield (HU), donde cada valor representa la densidad radiológica del tejido.</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">① Generación de rayos X</div>
+      <p class="card-text">El generador de alta frecuencia convierte AC trifásica en DC de alta tensión (≥ 80 kVp). Los electrones acelerados impactan el ánodo rotatorio de tungsteno, produciendo bremsstrahlung.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">② Colimación y filtrado</div>
+      <p class="card-text">Colimadores pre y post-paciente definen el grosor de corte. Filtros de compensación (bow-tie) homogenizan la dosis al paciente.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">③ Detección y adquisición</div>
+      <p class="card-text">Detectores de estado sólido (centelleo + fotodiodo) convierten rayos X en señal eléctrica analógica, amplificada y digitalizada por el sistema DAS (Data Acquisition System).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">④ Reconstrucción tomográfica</div>
+      <p class="card-text">El procesador aplica algoritmos de reconstrucción (FBP o iterativo) sobre los datos de proyección, generando matrices de imagen de hasta 1024×1024 píxeles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4. COMPONENTES ═══════════════════ -->
+<div class="divider"></div>
+<section id="componentes">
+  <div class="section-label">04 · Componentes principales</div>
+  <h2 class="section-title">Arquitectura<br>del sistema</h2>
+  <div class="section-rule"></div>
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th>Subsistema</th>
+        <th>Componente</th>
+        <th>Función técnica</th>
+        <th>Relevancia eléctrica</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Generación de imagen</td><td>Tubo de rayos X</td><td>Producción de fotones X por efecto termoiónico</td><td>Alta tensión ~140 kV, alta corriente pico</td></tr>
+      <tr><td>Generación de imagen</td><td>Generador HF</td><td>Inversor DC/DC de alta frecuencia (5–10 kHz)</td><td>Ondulación de tensión &lt; 1%, aislamiento crítico</td></tr>
+      <tr><td>Adquisición</td><td>Detectores sólidos</td><td>Centelleadores + fotodiodos. Conversión X→señal eléctrica</td><td>Corrientes débiles (nA–µA), blindaje EMI</td></tr>
+      <tr><td>Adquisición</td><td>DAS</td><td>Amplificación, multiplexeo y ADC de señales</td><td>Señales bajas, susceptible a ruido eléctrico</td></tr>
+      <tr><td>Mecánica</td><td>Gantry rotatorio</td><td>Rotación continua tubo + detectores (slip rings)</td><td>Transmisión de potencia sin cables (>100 kW)</td></tr>
+      <tr><td>Paciente</td><td>Mesa motora</td><td>Desplazamiento axial con precisión ≤ 0.1 mm</td><td>Motores paso a paso, controladores PWM</td></tr>
+      <tr><td>Procesamiento</td><td>Workstation</td><td>Reconstrucción, almacenamiento, visualización DICOM</td><td>UPS, alimentación estabilizada</td></tr>
+      <tr><td>Infraestructura</td><td>Unidad de enfriamiento</td><td>Disipación térmica del tubo (hasta 8 MHU)</td><td>Compresor eléctrico, bomba de circulación</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════ 5. APLICACIONES ═══════════════════ -->
+<div class="divider"></div>
+<section id="aplicaciones">
+  <div class="section-label">05 · Aplicaciones médicas</div>
+  <h2 class="section-title">Usos clínicos<br>primarios</h2>
+  <div class="section-rule"></div>
+  <div class="card-grid">
+    <div class="card"><span class="card-icon">🧠</span><div class="card-title">Neurología</div><p class="card-text">Hemorragias intracraneales, accidentes cerebrovasculares, tumores y traumatismos craneoencefálicos. Tiempo de adquisición &lt; 5 s.</p></div>
+    <div class="card"><span class="card-icon">❤️</span><div class="card-title">Cardiología</div><p class="card-text">Angiografía coronaria no invasiva (CT-CA). Requiere sincronización ECG-gatillada con el ciclo cardíaco.</p></div>
+    <div class="card"><span class="card-icon">🫁</span><div class="card-title">Neumología / Tórax</div><p class="card-text">Diagnóstico de nódulos pulmonares, embolia pulmonar, EPOC y seguimiento oncológico torácico.</p></div>
+    <div class="card"><span class="card-icon">🦴</span><div class="card-title">Traumatología</div><p class="card-text">Evaluación de fracturas complejas, planificación quirúrgica y reconstructiva 3D multiplanar.</p></div>
+    <div class="card"><span class="card-icon">🔬</span><div class="card-title">Oncología</div><p class="card-text">Estadificación tumoral, guía de biopsias y evaluación de respuesta terapéutica mediante medición de volúmenes.</p></div>
+    <div class="card"><span class="card-icon">🚨</span><div class="card-title">Urgencias</div><p class="card-text">Protocolo politraumatismo (body-scan). Permite evaluación total del paciente en &lt; 30 segundos de adquisición.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 6. VENTAJAS Y DESVENTAJAS ═══════════════════ -->
+<div class="divider"></div>
+<section id="ventajas">
+  <div class="section-label">06 · Evaluación clínico-técnica</div>
+  <h2 class="section-title">Ventajas y<br>desventajas</h2>
+  <div class="section-rule"></div>
+  <div class="pros-cons">
+    <div class="pros-box">
+      <h4>✔ Ventajas</h4>
+      <ul class="styled-list">
+        <li>Alta resolución espacial y de contraste tisular</li>
+        <li>Velocidad de adquisición (segundos vs. minutos en RM)</li>
+        <li>Compatibilidad con implantes metálicos y marcapasos</li>
+        <li>Disponibilidad amplia en urgencias hospitalarias</li>
+        <li>Reconstrucción multiplanar y volumétrica (3D)</li>
+        <li>Guía en procedimientos intervencionistas</li>
+      </ul>
+    </div>
+    <div class="cons-box">
+      <h4>✗ Desventajas</h4>
+      <ul class="styled-list">
+        <li>Emisión de radiación ionizante (dosis efectiva 2–20 mSv)</li>
+        <li>Contraste yodado: riesgo de nefrotoxicidad y reacciones alérgicas</li>
+        <li>Menor contraste de tejidos blandos respecto a RM</li>
+        <li>Elevado costo de equipamiento e infraestructura</li>
+        <li>Requiere sala blindada y sistema de tierra dedicado</li>
+        <li>Artefactos metálicos (beam hardening)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 7. INSTALACIÓN Y TECNOVIGILANCIA ═══════════════════ -->
+<div class="divider"></div>
+<section id="instalacion">
+  <div class="section-label">07 · Instalación y operación</div>
+  <h2 class="section-title">Tecnovigilancia<br>y requisitos de instalación</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">La instalación de un tomógrafo CT es un proceso multidisciplinario regulado por normativa nacional e internacional. Involucra obra civil especializada, blindaje radiológico, infraestructura eléctrica dedicada y certificación ante las autoridades sanitarias.</p>
+  <div class="two-col" style="margin-top:2rem;">
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Requisitos de infraestructura</h3>
+      <ul class="styled-list">
+        <li>Sala mínima: 40–60 m² según modelo y fabricante</li>
+        <li>Blindaje radiológico: láminas Pb o barita según cálculo de carga de trabajo</li>
+        <li>Climatización: 18–24°C, humedad 40–60% (24/7)</li>
+        <li>Suelo flotante o antivibratorio en sala de gantry</li>
+        <li>Canalización eléctrica dedicada con tierra exclusiva</li>
+        <li>UPS para workstation y sistema de control</li>
+        <li>Sistema PDU con monitoreo de consumo y alarmas</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Tecnovigilancia activa</h3>
+      <ul class="styled-list">
+        <li>Registro ante COFEPRIS como dispositivo médico Clase III</li>
+        <li>Reporte de incidentes adversos en plataforma COFEPRIS</li>
+        <li>Programa de mantenimiento preventivo documentado</li>
+        <li>Calibración periódica con instrumentos trazables a CENAM</li>
+        <li>Acreditación de sala ante CNSNS (uso de radiaciones ionizantes)</li>
+        <li>Registro de dosis al paciente (CTDI, DLP) por protocolo</li>
+        <li>Bitácora de mantenimiento disponible a autoridades sanitarias</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 8. SEGURIDAD ELÉCTRICA ═══════════════════ -->
+<div class="divider"></div>
+<section id="seguridad">
+  <div class="section-label">08 · Seguridad eléctrica</div>
+  <h2 class="section-title">Mediciones de<br>seguridad eléctrica</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">La seguridad eléctrica del tomógrafo CT se evalúa mediante mediciones normalizadas definidas en <strong class="hl">IEC 60601-1</strong> e <strong class="hl">IEC 62353</strong>. El objetivo es prevenir el paso de corriente peligrosa a través del paciente u operador bajo condiciones normales o de primer fallo.</p>
+  <div class="measure-grid">
+    <div class="measure-card">
+      <span class="measure-val">≤ 100 µA</span>
+      <span class="measure-label">Corriente de fuga al chasis (NC, SFC)</span>
+    </div>
+    <div class="measure-card">
+      <span class="measure-val">≤ 10 µA</span>
+      <span class="measure-label">Corriente de fuga al paciente (Tipo B)</span>
+    </div>
+    <div class="measure-card">
+      <span class="measure-val">&lt; 0.1 Ω</span>
+      <span class="measure-label">Resistencia de tierra de protección</span>
+    </div>
+    <div class="measure-card">
+      <span class="measure-val">≥ 2 MΩ</span>
+      <span class="measure-label">Resistencia de aislamiento (500 VDC)</span>
+    </div>
+    <div class="measure-card">
+      <span class="measure-val">1500 VAC</span>
+      <span class="measure-label">Prueba de rigidez dieléctrica (60 s)</span>
+    </div>
+    <div class="measure-card">
+      <span class="measure-val">Anual</span>
+      <span class="measure-label">Frecuencia mínima de verificación</span>
+    </div>
+  </div>
+  <div style="margin-top:2rem;padding:1.4rem;border:1px solid rgba(0,229,160,0.2);border-radius:var(--radius);background:rgba(0,229,160,0.04);">
+    <p style="font-size:0.85rem;color:var(--text-secondary);">
+      <strong class="hl-green">Clasificación eléctrica:</strong> El CT scanner opera como equipo <strong class="hl">Clase I</strong> (tierra de protección obligatoria) y parte aplicada <strong class="hl">Tipo B</strong> (no directamente conectada al paciente). El generador de alto voltaje requiere doble aislamiento funcional y de protección según IEC 60601-1 §8.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 9. CORRIENTES DE FUGA ═══════════════════ -->
+<div class="divider"></div>
+<section id="corrientes">
+  <div class="section-label">09 · Medición eléctrica</div>
+  <h2 class="section-title">Corrientes<br>de fuga</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">Las corrientes de fuga son corrientes parásitas que fluyen a través de capacidades distribuidas o resistencias de aislamiento degradadas. En equipo médico, se controlan estrictamente porque pueden inducir fibrilación ventricular con tan solo 10 µA en contacto directo con el corazón.</p>
+  <table class="spec-table" style="margin-top:2rem;">
+    <thead>
+      <tr><th>Tipo de corriente</th><th>Condición</th><th>Límite (Tipo B)</th><th>Método de medición</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Fuga al chasis (Earth leakage)</td><td>Normal (NC)</td><td class="val">≤ 5 mA</td><td>MD: entre conductor tierra y neutro desconectado</td></tr>
+      <tr><td>Fuga al chasis (Earth leakage)</td><td>Primer fallo (SFC)</td><td class="val">≤ 10 mA</td><td>Con tierra interrumpida</td></tr>
+      <tr><td>Fuga al paciente (Patient leakage)</td><td>NC</td><td class="val">≤ 100 µA</td><td>Medición entre parte aplicada y tierra</td></tr>
+      <tr><td>Fuga al paciente (Patient leakage)</td><td>SFC</td><td class="val">≤ 500 µA</td><td>Con tierra de señal interrumpida</td></tr>
+      <tr><td>Corriente auxiliar al paciente</td><td>NC</td><td class="val">≤ 100 µA</td><td>Entre partes aplicadas, sin señal aplicada</td></tr>
+      <tr><td>Corriente de paciente a paciente</td><td>SFC</td><td class="val">≤ 50 µA</td><td>Con tensión de red en parte aplicada</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:1.5rem;padding:1.2rem 1.4rem;background:rgba(0,212,255,0.05);border-left:3px solid var(--neon-cyan);border-radius:4px;">
+    <p style="font-size:0.85rem;color:var(--text-secondary);"><strong class="hl">Instrumento:</strong> Medidor de corriente de fuga según IEC 60601-1 (red de medición MD). La frecuencia del analizador y la red de simulación del paciente deben estar normalizadas. El resultado debe documentarse en bitácora y cotejarse contra los límites del fabricante y la norma.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 10. RESISTENCIA DE TIERRA ═══════════════════ -->
+<div class="divider"></div>
+<section id="tierra">
+  <div class="section-label">10 · Medición eléctrica</div>
+  <h2 class="section-title">Resistencia<br>de tierra física</h2>
+  <div class="section-rule"></div>
+  <div class="two-col">
+    <div>
+      <p class="section-text" style="margin-bottom:1.2rem;">La continuidad del conductor de protección (tierra) es la primera barrera de seguridad en equipos Clase I. Una tierra deficiente convierte al chasis en punto de tensión peligrosa.</p>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:0.8rem;">Procedimiento de medición</h3>
+      <ul class="styled-list">
+        <li>Instrumento: ohmímetro de baja resistencia o analizador de seguridad eléctrica</li>
+        <li>Corriente de prueba: ≥ 200 mA DC (para minimizar resistencia de contacto)</li>
+        <li>Puntos de medición: entre terminal de tierra del enchufe y partes metálicas accesibles del chasis</li>
+        <li>Valor límite IEC 60601-1: <strong class="hl">&lt; 0.1 Ω</strong> (100 mΩ)</li>
+        <li>Incluir cable de tierra en la medición (compensar resistencia de cables de prueba)</li>
+        <li>Documentar temperatura ambiente y número de serie del instrumento</li>
+      </ul>
+    </div>
+    <div>
+      <div class="norm-card">
+        <h3>Tierra de protección (PE)</h3>
+        <p>Verde/amarillo. Conductor de protección principal. R ≤ 0.1 Ω desde enchufe a chasis. Verificación mínima anual o tras cada mantenimiento correctivo.</p>
+      </div>
+      <div class="norm-card">
+        <h3>Tierra de señal / equipotencial</h3>
+        <p>Referencia común para circuitos de baja señal. No debe circular corriente de protección. Conectada a tierra de protección en un solo punto (star grounding).</p>
+      </div>
+      <div class="norm-card">
+        <h3>Tierra del edificio (instalación)</h3>
+        <p>Resistencia de electrodo a tierra ≤ 5 Ω (NOM-001-SEDE). El CT requiere instalación con tierra dedicada independiente de otros equipos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 11. AISLAMIENTO ═══════════════════ -->
+<div class="divider"></div>
+<section id="aislamiento">
+  <div class="section-label">11 · Medición eléctrica</div>
+  <h2 class="section-title">Aislamiento eléctrico<br>y rigidez dieléctrica</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">El aislamiento eléctrico separa partes bajo tensión de partes accesibles y del paciente. Su degradación es causa frecuente de corrientes de fuga excesivas y riesgo de electrocución.</p>
+  <table class="spec-table" style="margin-top:2rem;">
+    <thead>
+      <tr><th>Prueba</th><th>Condiciones</th><th>Criterio de aceptación</th><th>Norma</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Resistencia de aislamiento</td><td>500 VDC, 1 min entre partes vivas y chasis</td><td class="val">≥ 2 MΩ (IEC 62353 ≥ 1 MΩ)</td><td>IEC 60601-1 §8.6</td></tr>
+      <tr><td>Rigidez dieléctrica (Hi-Pot)</td><td>1500 VAC o 2120 VDC, 60 s</td><td class="val">Sin perforación ni descarga disruptiva</td><td>IEC 60601-1 §8.8</td></tr>
+      <tr><td>Resistencia de aislamiento HV</td><td>Circuito de alto voltaje del tubo</td><td class="val">Según especificación del fabricante</td><td>IEC 60601-2-44</td></tr>
+      <tr><td>Prueba dieléctrica simplificada</td><td>IEC 62353: 25 VAC o 60 VDC</td><td class="val">≥ 1 MΩ (mantenimiento periódico)</td><td>IEC 62353 §6.3</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+    <span class="tag tag-cyan">Aislamiento funcional</span>
+    <span class="tag tag-cyan">Aislamiento de protección</span>
+    <span class="tag tag-teal">Doble aislamiento (Clase II)</span>
+    <span class="tag tag-gold">Aislamiento reforzado (IEC 60601)</span>
+    <span class="tag tag-red">Nunca aplicar Hi-Pot con paciente conectado</span>
+  </div>
+</section>
+
+<!-- ═══════════════════ 12. NORMAS APLICABLES ═══════════════════ -->
+<div class="divider"></div>
+<section id="normas">
+  <div class="section-label">12 · Marco regulatorio</div>
+  <h2 class="section-title">Normas<br>aplicables</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">El tomógrafo CT debe cumplir un conjunto de normas internacionales y nacionales que cubren seguridad eléctrica, gestión de calidad, desempeño y regulación sanitaria en México.</p>
+</section>
+
+<!-- ═══════════════════ 13. IEC 60601-1 ═══════════════════ -->
+<div class="divider"></div>
+<section id="iec60601">
+  <div class="section-label">13 · Norma internacional</div>
+  <h2 class="section-title">IEC 60601-1</h2>
+  <div class="section-rule"></div>
+  <div class="norm-card">
+    <h3>IEC 60601-1:2005+AMD1:2012 — Equipos eléctricos médicos. Parte 1: Requisitos generales de seguridad y prestaciones esenciales</h3>
+    <p>Norma base para todos los equipos eléctricos de uso médico. Define requisitos de seguridad eléctrica, mecánica, térmica y radiológica. Cubre clasificación eléctrica, corrientes de fuga, resistencia de tierra, aislamiento y pruebas de verificación.</p>
+  </div>
+  <div class="card-grid" style="margin-top:1.5rem;">
+    <div class="card">
+      <div class="card-title">§8 — Protección contra riesgos eléctricos</div>
+      <p class="card-text">Límites de corriente de fuga, continuidad de tierra de protección, pruebas dieléctricas. Clasificaciones de tipo (BF, CF, B) y clase (I, II, III).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">§15 — Construcción del equipo</div>
+      <p class="card-text">Distancias de fuga y distancias de aire entre partes conductor y accesibles. Requisitos de envolvente y grado de protección IP.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">IEC 60601-2-44 (particular)</div>
+      <p class="card-text">Norma particular para equipos de tomografía computarizada. Establece requisitos específicos de dosis, desempeño de imagen y seguridad radiológica.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">IEC 60601-1-6 / 1-8</div>
+      <p class="card-text">Colaterales: usabilidad (1-6) y sistemas de alarma (1-8). Aplican al sistema CT en interfaz operador y señalización de fallas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 14. IEC 62353 ═══════════════════ -->
+<div class="divider"></div>
+<section id="iec62353">
+  <div class="section-label">14 · Norma internacional</div>
+  <h2 class="section-title">IEC 62353</h2>
+  <div class="section-rule"></div>
+  <div class="norm-card">
+    <h3>IEC 62353:2014 — Equipos eléctricos médicos. Ensayos periódicos y tras reparación</h3>
+    <p>Define métodos simplificados y seguros para pruebas de seguridad eléctrica durante el mantenimiento periódico y tras intervenciones de servicio técnico. Diseñada para técnicos de mantenimiento en entorno hospitalario.</p>
+  </div>
+  <div class="two-col" style="margin-top:1.5rem;">
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Pruebas definidas</h3>
+      <ul class="styled-list">
+        <li>Resistencia de tierra de protección (método directo)</li>
+        <li>Resistencia de aislamiento: 25 VAC / 60 VDC</li>
+        <li>Corriente de fuga equivalente (método alternativo)</li>
+        <li>Corriente de fuga al paciente y auxiliar</li>
+        <li>Inspección visual pre-prueba eléctrica</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Ventajas frente a IEC 60601-1</h3>
+      <ul class="styled-list">
+        <li>No requiere desenergizar completamente el equipo</li>
+        <li>Voltaje de prueba reducido (menor riesgo de daño a componentes)</li>
+        <li>Procedimiento adaptado a frecuencia anual/semestral</li>
+        <li>Compatible con analizadores portátiles de seguridad (Fluke, Rigel, etc.)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 15. ISO 13485 ═══════════════════ -->
+<div class="divider"></div>
+<section id="iso13485">
+  <div class="section-label">15 · Norma de gestión</div>
+  <h2 class="section-title">ISO 13485</h2>
+  <div class="section-rule"></div>
+  <div class="norm-card">
+    <h3>ISO 13485:2016 — Dispositivos médicos. Sistemas de gestión de la calidad</h3>
+    <p>Establece los requisitos del Sistema de Gestión de Calidad (SGC) para organizaciones involucradas en el ciclo de vida de dispositivos médicos: diseño, fabricación, almacenamiento, distribución, instalación, mantenimiento y disposición final.</p>
+  </div>
+  <div class="card-grid" style="margin-top:1.5rem;">
+    <div class="card"><div class="card-title">Trazabilidad</div><p class="card-text">Requiere registros completos de calibración, mantenimiento e incidentes. Todos los instrumentos de medición deben estar calibrados y trazables.</p></div>
+    <div class="card"><div class="card-title">Validación de procesos</div><p class="card-text">Procedimientos de instalación, puesta en marcha y mantenimiento del CT deben estar documentados, validados y controlados.</p></div>
+    <div class="card"><div class="card-title">Gestión de riesgos</div><p class="card-text">Aplica en conjunto con ISO 14971. El análisis de fallo (FMEA/FTA) debe incluir riesgos eléctricos identificados en el diseño.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 16. COFEPRIS ═══════════════════ -->
+<div class="divider"></div>
+<section id="cofepris">
+  <div class="section-label">16 · Regulación nacional</div>
+  <h2 class="section-title">COFEPRIS</h2>
+  <div class="section-rule"></div>
+  <div class="norm-card">
+    <h3>Comisión Federal para la Protección contra Riesgos Sanitarios — México</h3>
+    <p>Autoridad regulatoria sanitaria en México. Los tomógrafos CT se clasifican como dispositivos médicos de alto riesgo (Clase III según COFEPRIS) y requieren registro sanitario, permiso de importación/comercialización y notificación de incidentes adversos graves.</p>
+  </div>
+  <div class="two-col" style="margin-top:1.5rem;">
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Obligaciones del establecimiento</h3>
+      <ul class="styled-list">
+        <li>Registro sanitario vigente del equipo (fabricante/importador)</li>
+        <li>Notificación de incidentes adversos serios (FEAS)</li>
+        <li>Licencia sanitaria del establecimiento hospitalario</li>
+        <li>Responsable sanitario designado y capacitado</li>
+        <li>Programa de tecnovigilancia documentado</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Documentación técnica requerida</h3>
+      <ul class="styled-list">
+        <li>Manual de operador y servicio técnico (idioma español)</li>
+        <li>Certificados de calibración con trazabilidad CENAM</li>
+        <li>Bitácora de mantenimiento actualizada</li>
+        <li>Listado de partes de repuesto críticas</li>
+        <li>Procedimientos de limpieza y desinfección</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 17. NOM/NMX ═══════════════════ -->
+<div class="divider"></div>
+<section id="nommnx">
+  <div class="section-label">17 · Normas nacionales</div>
+  <h2 class="section-title">NOM / NMX<br>aplicables</h2>
+  <div class="section-rule"></div>
+  <div class="norm-card">
+    <h3>NOM-001-SEDE-2012 — Instalaciones Eléctricas (utilización)</h3>
+    <p>Define requisitos para instalaciones eléctricas en locales de uso médico. Sección 517 aplica específicamente a hospitales: circuitos de atención crítica, circuitos de atención general y requisitos de tierra aislada para áreas de procedimientos invasivos.</p>
+  </div>
+  <div class="norm-card">
+    <h3>NOM-197-SSA1-2000 — Requisitos mínimos de equipos médicos en unidades de salud</h3>
+    <p>Establece requisitos de operación, mantenimiento y condiciones de uso para equipos médicos en establecimientos de salud del sector público y privado.</p>
+  </div>
+  <div class="norm-card">
+    <h3>NOM-007-NUCL-1994 / NOM-011-NUCL — Protección radiológica</h3>
+    <p>Regulan el uso, manejo y protección contra radiaciones ionizantes en establecimientos médicos. Requieren licencia de uso de radiaciones ante CNSNS y cumplimiento de límites de dosis al personal ocupacionalmente expuesto.</p>
+  </div>
+  <div class="norm-card">
+    <h3>NMX-J-C-001 / NMX-J-098 — Conductores y cables eléctricos</h3>
+    <p>Aplican a la instalación eléctrica del CT: especificaciones de conductores, protecciones y canalización para instalaciones de alta potencia.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 18. CERTIFICADOS DE CALIBRACIÓN ═══════════════════ -->
+<div class="divider"></div>
+<section id="calibracion">
+  <div class="section-label">18 · Metrología</div>
+  <h2 class="section-title">Certificados<br>de calibración</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">La calibración del tomógrafo CT y de los instrumentos utilizados para sus pruebas de seguridad eléctrica debe realizarse por laboratorios acreditados, con trazabilidad al Sistema Internacional de Unidades a través del CENAM (Centro Nacional de Metrología).</p>
+  <table class="spec-table" style="margin-top:2rem;">
+    <thead>
+      <tr><th>Equipo / Parámetro</th><th>Instrumento de calibración</th><th>Frecuencia</th><th>Entidad</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Dosis de radiación (CTDI)</td><td>Cámara de ionización + electrómetro</td><td class="val">Anual</td><td>Laboratorio acred. (EMA/COFEPRIS)</td></tr>
+      <tr><td>Tensión del tubo (kVp)</td><td>Medidor no invasivo de kVp (p. ej. RTI Piranha)</td><td class="val">Anual</td><td>Servicio técnico autorizado</td></tr>
+      <tr><td>Corrientes de fuga</td><td>Analizador de seguridad eléctrica (Fluke ESA, Rigel)</td><td class="val">Anual</td><td>Laboratorio EMA-CENAM</td></tr>
+      <tr><td>Resistencia de tierra / aislamiento</td><td>Megóhmetro / telurómetro calibrado</td><td class="val">Anual</td><td>Laboratorio EMA-CENAM</td></tr>
+      <tr><td>Unidades Hounsfield (HU)</td><td>Fantoma de calibración estándar AAPM/ACR</td><td class="val">Mensual</td><td>Técnico radiólogo / físico médico</td></tr>
+      <tr><td>Espesor de corte / posicionamiento</td><td>Fantoma geométrico</td><td class="val">Mensual / Semestral</td><td>Físico médico hospitalario</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-top:1.5rem;padding:1.2rem;background:rgba(200,169,110,0.05);border:1px solid rgba(200,169,110,0.2);border-radius:var(--radius);">
+    <p style="font-size:0.85rem;color:var(--text-secondary);">
+      <strong class="hl-gold">Trazabilidad:</strong> Los certificados de calibración deben indicar: incertidumbre de medición, patrones utilizados, condiciones ambientales y cadena de trazabilidad al CENAM. Sin trazabilidad documentada, las mediciones no tienen validez regulatoria ante COFEPRIS.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 19. MANTENIMIENTO PREVENTIVO ═══════════════════ -->
+<div class="divider"></div>
+<section id="preventivo">
+  <div class="section-label">19 · Gestión de activos</div>
+  <h2 class="section-title">Mantenimiento<br>preventivo</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">El mantenimiento preventivo (MP) tiene como objetivo conservar el equipo en condiciones óptimas de operación, minimizando la probabilidad de fallo y extendiendo su vida útil. Se planifica según recomendaciones del fabricante, normativa vigente y análisis de criticidad hospitalaria.</p>
+  <div class="card-grid" style="margin-top:2rem;">
+    <div class="card"><div class="card-title">Mensual</div><ul class="styled-list"><li>Limpieza de filtros de aire del gantry</li><li>Verificación de indicadores de panel</li><li>Control de calidad de imagen (HU, ruido, resolución)</li><li>Verificación de posicionamiento de mesa</li></ul></div>
+    <div class="card"><div class="card-title">Semestral</div><ul class="styled-list"><li>Inspección eléctrica: conexiones, cableado, fusibles</li><li>Lubricación de rodamientos del gantry</li><li>Verificación de coolant del tubo (nivel y conductividad)</li><li>Pruebas de seguridad eléctrica parciales (IEC 62353)</li></ul></div>
+    <div class="card"><div class="card-title">Anual</div><ul class="styled-list"><li>Pruebas completas de seguridad eléctrica (IEC 60601-1)</li><li>Calibración de dosimetría (CTDI, DLP)</li><li>Revisión de circuitos de alta tensión</li><li>Actualización de software y parches de seguridad</li><li>Revisión de contactos de slip ring</li></ul></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 20. MANTENIMIENTO CORRECTIVO ═══════════════════ -->
+<div class="divider"></div>
+<section id="correctivo">
+  <div class="section-label">20 · Gestión de activos</div>
+  <h2 class="section-title">Mantenimiento<br>correctivo</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">El mantenimiento correctivo (MC) atiende fallas o desviaciones detectadas durante la operación o en pruebas de verificación. Toda intervención correctiva debe documentarse y finalizar con pruebas de seguridad eléctrica según IEC 62353 antes de regresar el equipo al servicio clínico.</p>
+  <div class="two-col" style="margin-top:2rem;">
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent-red);margin-bottom:1rem;">Fallas eléctricas comunes</h3>
+      <ul class="styled-list">
+        <li>Fallo del generador de alta tensión (arco interno)</li>
+        <li>Degradación de aislamiento por humedad o envejecimiento</li>
+        <li>Corriente de fuga excesiva por daño en cable de alimentación</li>
+        <li>Pérdida de continuidad en conductor de tierra (PE)</li>
+        <li>Fallo en circuito de disparo del tubo (SCR, IGBT)</li>
+        <li>Contactos oxidados en slip rings del gantry</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:1rem;">Protocolo post-intervención</h3>
+      <ul class="styled-list">
+        <li>Inspección visual de componentes sustituidos</li>
+        <li>Medición de resistencia de tierra (≤ 0.1 Ω)</li>
+        <li>Prueba de aislamiento (≥ 1 MΩ — IEC 62353)</li>
+        <li>Medición de corrientes de fuga al chasis y paciente</li>
+        <li>Control de calidad básico de imagen (phantom HU)</li>
+        <li>Firma del técnico y validación del responsable sanitario</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 21. BITÁCORA ═══════════════════ -->
+<div class="divider"></div>
+<section id="bitacora">
+  <div class="section-label">21 · Documentación</div>
+  <h2 class="section-title">Bitácora de<br>mantenimiento</h2>
+  <div class="section-rule"></div>
+  <p class="section-text">Registro obligatorio de todas las intervenciones de mantenimiento preventivo, correctivo y calibración. Exigida por COFEPRIS, ISO 13485 y tecnovigilancia institucional.</p>
+  <table class="bitacora-table">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Actividad realizada</th>
+        <th>R. tierra (Ω)</th>
+        <th>Aislamiento (MΩ)</th>
+        <th>Corriente fuga (µA)</th>
+        <th>Técnico</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>2024-01-15</td><td>Preventivo</td><td>Limpieza gantry, filtros, verificación cableado</td><td class="val">0.05</td><td class="val">4.8</td><td class="val">62</td><td>Ing. López</td><td class="status-ok">APTO</td></tr>
+      <tr><td>2024-03-10</td><td>Correctivo</td><td>Sustitución cable de alimentación (daño en cubierta)</td><td class="val">0.04</td><td class="val">6.1</td><td class="val">45</td><td>Ing. Martínez</td><td class="status-ok">APTO</td></tr>
+      <tr><td>2024-07-22</td><td>Preventivo</td><td>Semestral: lubricación rodamientos, pruebas IEC 62353</td><td class="val">0.06</td><td class="val">5.3</td><td class="val">58</td><td>Ing. López</td><td class="status-ok">APTO</td></tr>
+      <tr><td>2024-11-05</td><td>Calibración</td><td>Calibración CTDI, kVp, HU con fantoma ACR</td><td class="val">0.05</td><td class="val">5.0</td><td class="val">55</td><td>Fís. Ramírez</td><td class="status-ok">APTO</td></tr>
+      <tr><td>2025-01-14</td><td>Preventivo</td><td>Anual: pruebas IEC 60601-1 completas, revisión HV</td><td class="val">0.07</td><td class="val">4.2</td><td class="val">71</td><td>Ing. López</td><td class="status-ok">APTO</td></tr>
+      <tr><td>2025-04-30</td><td>Correctivo</td><td>Fallo en contacto slip ring — reemplazo de escobilla</td><td class="val">0.04</td><td class="val">5.5</td><td class="val">50</td><td>Ing. García</td><td class="status-pen">PENDIENTE</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.72rem;color:var(--text-muted);margin-top:0.8rem;font-family:var(--font-mono);">* Registro ilustrativo. Los valores reales deben verificarse con instrumentos calibrados y trazables a CENAM.</p>
+</section>
+
+<!-- ═══════════════════ 22. CHECKLIST ═══════════════════ -->
+<div class="divider"></div>
+<section id="checklist">
+  <div class="section-label">22 · Verificación</div>
+  <h2 class="section-title">Lista de verificación<br>de seguridad eléctrica</h2>
+  <div class="section-rule"></div>
+  <p class="section-text" style="margin-bottom:0.5rem;">Basada en <strong class="hl">IEC 60601-1</strong> e <strong class="hl">IEC 62353</strong>. Aplicar antes de poner en servicio, tras mantenimiento correctivo y en verificaciones periódicas anuales.</p>
+  <div class="checklist">
+    <div class="check-item"><div class="check-icon">✓</div><span>Inspección visual de cable de alimentación: sin cortes, aplastamientos ni quemaduras</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Verificación de enchufe y toma corriente: contacto de tierra presente y sin holgura</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Medición R. tierra de protección ≤ 0.1 Ω (entre enchufe y chasis accesible)</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Medición resistencia de aislamiento ≥ 1 MΩ (método IEC 62353)</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Medición corriente de fuga al chasis ≤ 5 mA (condición NC) / ≤ 10 mA (SFC)</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Medición corriente de fuga al paciente ≤ 100 µA (condición NC)</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Verificación de funcionamiento de interruptor diferencial (GFCI/DDR) de la instalación</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Comprobación de etiquetado de clase y tipo eléctrico visible en el equipo</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Verificación de integridad de envolventes, puertas y accesos con llave</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Revisión de fusibles y protecciones: sin señales de sobrecorriente o carbonización</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Comprobación de alarmas de falla eléctrica operativas en panel de control</span></div>
+    <div class="check-item"><div class="check-icon">✓</div><span>Registro de todos los valores en bitácora y firma del técnico responsable</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 23. CICLO DE VIDA ═══════════════════ -->
+<div class="divider"></div>
+<section id="ciclovida">
+  <div class="section-label">23 · Gestión del dispositivo</div>
+  <h2 class="section-title">Ciclo de vida<br>del dispositivo</h2>
+  <div class="section-rule"></div>
+  <p class="section-text" style="margin-bottom:2rem;">El tomógrafo CT sigue un ciclo de vida regulado por ISO 13485, ISO 14971 y los marcos regulatorios nacionales desde su concepción hasta su disposición final como residuo peligroso.</p>
+  <div class="lifecycle">
+    <div class="lifecycle-step">
+      <div class="step-num">01</div>
+      <span class="step-name">Diseño</span>
+      <div class="step-desc">Análisis de riesgo, especificaciones técnicas, selección de componentes certificados, evaluación eléctrica (IEC 60601-1)</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">02</div>
+      <span class="step-name">Fabricación</span>
+      <div class="step-desc">SGC ISO 13485, pruebas de aceptación de fábrica (FAT), certificación CE/FDA, pruebas eléctricas de producción</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">03</div>
+      <span class="step-name">Instalación</span>
+      <div class="step-desc">Obra civil, blindaje, instalación eléctrica dedicada, SAT (Site Acceptance Test), registro COFEPRIS</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">04</div>
+      <span class="step-name">Uso clínico</span>
+      <div class="step-desc">Operación por personal capacitado, registro de dosis, tecnovigilancia activa, reporte de incidentes adversos</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">05</div>
+      <span class="step-name">Mantenimiento</span>
+      <div class="step-desc">Preventivo (mensual/anual) y correctivo según falla. Calibración periódica. Bitácora actualizada</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">06</div>
+      <span class="step-name">Obsolescencia</span>
+      <div class="step-desc">Evaluación técnico-económica. Actualización tecnológica o retiro del servicio al cumplir vida útil (~10 años)</div>
+    </div>
+    <div class="lifecycle-step">
+      <div class="step-num">07</div>
+      <span class="step-name">Disposición final</span>
+      <div class="step-desc">Baja sanitaria ante COFEPRIS. Residuos peligrosos (aceite de tubo, Pb de blindaje) conforme NOM-052-SEMARNAT</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 24. CONCLUSIÓN ═══════════════════ -->
+<div class="divider"></div>
+<section id="conclusion">
+  <div class="section-label">24 · Síntesis</div>
+  <h2 class="section-title">Conclusión</h2>
+  <div class="section-rule"></div>
+  <div class="conclusion-block">
+    <p style="font-size:1rem;color:var(--text-secondary);line-height:1.9;position:relative;z-index:1;">
+      El tomógrafo computarizado constituye un sistema electromédicο de alta complejidad cuya operación segura depende de un conjunto integrado de mediciones eléctricas, normativa técnica y gestión de tecnovigilancia. La verificación periódica de <strong class="hl">corrientes de fuga</strong>, <strong class="hl">resistencia de tierra</strong> y <strong class="hl">aislamiento eléctrico</strong> según IEC 60601-1 e IEC 62353 no es un trámite administrativo, sino la barrera técnica que previene incidentes adversos graves al paciente y al operador.
+      <br><br>
+      El cumplimiento de ISO 13485 garantiza la trazabilidad de cada intervención; la regulación de COFEPRIS y las normas NOM aseguran el marco legal mexicano. Para el ingeniero biomédico, dominar estos conceptos es esencial para la gestión responsable del activo tecnológico hospitalario durante todo su ciclo de vida.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 25. REFERENCIAS ═══════════════════ -->
+<div class="divider"></div>
+<section id="referencias">
+  <div class="section-label">25 · Bibliografía y normativa</div>
+  <h2 class="section-title">Referencias<br>bibliográficas</h2>
+  <div class="section-rule"></div>
+  <ol class="ref-list">
+    <li>IEC 60601-1:2005+AMD1:2012+AMD2:2020 — <em>Medical electrical equipment – Part 1: General requirements for basic safety and essential performance.</em> International Electrotechnical Commission.</li>
+    <li>IEC 60601-2-44:2009+AMD1:2012+AMD2:2016 — <em>Particular requirements for the basic safety and essential performance of X-ray equipment for computed tomography.</em> IEC.</li>
+    <li>IEC 62353:2014 — <em>Medical electrical equipment – Recurrent test and test after repair of medical electrical equipment.</em> IEC.</li>
+    <li>ISO 13485:2016 — <em>Medical devices – Quality management systems – Requirements for regulatory purposes.</em> ISO.</li>
+    <li>ISO 14971:2019 — <em>Medical devices – Application of risk management to medical devices.</em> ISO.</li>
+    <li>COFEPRIS. <em>Reglamento de Insumos para la Salud.</em> Diario Oficial de la Federación, México. Última actualización 2022.</li>
+    <li>NOM-001-SEDE-2012. <em>Instalaciones Eléctricas (utilización).</em> Secretaría de Energía, México.</li>
+    <li>NOM-197-SSA1-2000. <em>Requisitos mínimos de infraestructura y equipamiento de establecimientos para la atención médica.</em> SSA, México.</li>
+    <li>NOM-007-NUCL-1994. <em>Seguridad radiológica — Instalaciones de rayos X para diagnóstico médico.</em> CNSNS, México.</li>
+    <li>Bushberg, J.T. et al. (2021). <em>The Essential Physics of Medical Imaging</em>, 4th ed. Wolters Kluwer.</li>
+    <li>Kalender, W.A. (2011). <em>Computed Tomography: Fundamentals, System Technology, Image Quality, Applications</em>, 3rd ed. Publicis.</li>
+    <li>AAPM Report No. 39. <em>Specification and Acceptance Testing of Computed Tomography Scanners.</em> American Association of Physicists in Medicine.</li>
+    <li>Fluke Biomedical. (2020). <em>Safety Analyzers for IEC 62353 and IEC 60601-1 — Application Guide.</em> Fluke Corporation.</li>
+    <li>CENAM. <em>Sistema Nacional de Calibración — Guía de trazabilidad metrológica.</em> Centro Nacional de Metrología, México.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>Tomógrafo Computarizado · Mediciones Eléctricas · Ingeniería Biomédica &nbsp;|&nbsp; IEC 60601-1 · IEC 62353 · ISO 13485 · COFEPRIS</p>
+</footer>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+  // Intersection Observer for scroll animations
+  const sections = document.querySelectorAll('section:not(#hero)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Active nav link on scroll
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const allSections = document.querySelectorAll('section[id]');
+
+  const scrollSpy = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.getAttribute('id');
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+
+  allSections.forEach(s => scrollSpy.observe(s));
+
+  // Smooth nav scroll
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Navbar background opacity on scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      navbar.style.background = 'rgba(3,11,23,0.97)';
+    } else {
+      navbar.style.background = 'rgba(3,11,23,0.92)';
+    }
+  });
+</script>
+</body>
+</html>
